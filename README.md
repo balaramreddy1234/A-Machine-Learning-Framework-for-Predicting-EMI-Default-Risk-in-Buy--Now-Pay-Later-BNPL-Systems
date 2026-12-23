@@ -100,7 +100,7 @@ For batch testing, use the CSV files in `dataset/`.
 
 > **Note:** Render's free tier does not keep local files across restarts or redeploys, so SQLite data, uploads and reports can be reset.
 
-See [RENDER_QUICKSTART.md](RENDER_QUICKSTART.md) for details.
+
 
 ---
 
