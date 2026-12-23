@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — BNPL EMI Default Risk Assessment System</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <script src="/js/theme.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarMount"></div>
+
+    <main class="app-main">
+      <div id="topbarMount"></div>
+
+      <div class="dashboard-stack">
+        <!-- 4 KPI Summary Cards -->
+        <section class="kpi-grid" aria-label="Portfolio summary metrics">
+          <article class="kpi-card">
+            <div class="kpi-icon total">
+              <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M16 12h2M2 10h20"/><path d="M6 6V4a2 2 0 012-2h8a2 2 0 012 2v2"/></svg>
+            </div>
+            <div class="kpi-body">
+              <div class="kpi-value" id="metricAssessments">0</div>
+              <div class="kpi-label">Total Profiles Assessed</div>
+              <div class="kpi-note" id="metricAssessmentsNote">Individual &amp; batch reviews</div>
+            </div>
+          </article>
+
+          <article class="kpi-card kpi-high">
+            <div class="kpi-icon high">
+              <svg viewBox="0 0 24 24"><path d="M12 2l7 3.5v6c0 4.6-3.1 8.9-7 10.5-3.9-1.6-7-5.9-7-10.5v-6L12 2z"/><path d="M12 8v4M12 16h.01"/></svg>
+            </div>
+            <div class="kpi-body">
+              <div class="kpi-value" id="metricHighRisk">0</div>
+              <div class="kpi-label">High-Risk Profiles</div>
+              <div class="kpi-note" id="metricHighNote">Probability ≥ 70%</div>
+            </div>
+          </article>
+
+          <article class="kpi-card kpi-med">
+            <div class="kpi-icon med">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+            </div>
+            <div class="kpi-body">
+              <div class="kpi-value" id="metricMediumRisk">0</div>
+              <div class="kpi-label">Medium-Risk Profiles</div>
+              <div class="kpi-note" id="metricMedNote">Probability 30%–70%</div>
+            </div>
+          </article>
+
+          <article class="kpi-card kpi-low">
+            <div class="kpi-icon low">
+              <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+            </div>
+            <div class="kpi-body">
+              <div class="kpi-value" id="metricLowRisk">0</div>
+              <div class="kpi-label">Low-Risk Profiles</div>
+              <div class="kpi-note" id="metricLowNote">Probability &lt; 30%</div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Recent Assessments Table (Matches top card in reference) -->
+        <section class="surface-card">
+          <div class="card-header">
+            <div class="card-header-left">
+              <span class="card-header-icon">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              </span>
+              <div>
+                <h2 class="card-title">Recent Assessments</h2>
+                <p class="card-subtitle">Latest individual and batch portfolio evaluations</p>
+              </div>
+            </div>
+            <div class="quick-actions-bar">
+              <a href="/pages/predict.html" class="btn-primary">+ New Assessment</a>
+              <a href="/pages/emi_history.html" class="btn-secondary">View All →</a>
+            </div>
+          </div>
+
+          <div class="table-wrap" id="recentTableWrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Assessment Type</th>
+                  <th>Submitted On</th>
+                  <th>Result</th>
+                  <th>Risk Level</th>
+                  <th>Probability / Volume</th>
+                  <th style="text-align:right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="recentAssessmentsBody"></tbody>
+            </table>
+          </div>
+
+          <div id="recentEmptyState" class="empty-state" hidden>
+            <div class="empty-state-icon">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 10h8M8 14h5"/></svg>
+            </div>
+            <strong id="emptyStateTitle">No assessments yet</strong>
+            <span id="emptyStateDesc">Run an individual assessment or upload a batch CSV to start tracking portfolio risk.</span>
+            <div style="display:flex; gap:10px; margin-top:8px; flex-wrap:wrap; justify-content:center;">
+              <a href="/pages/predict.html" class="btn-primary">Start Individual Assessment</a>
+              <a href="/pages/upload.html" class="btn-secondary">Upload Batch CSV</a>
+              <button type="button" id="emptyResetFilterBtn" class="btn-secondary" hidden onclick="setDashboardRange('all')">Show All Time</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Risk Dashboard Panel (Matches bottom card in reference: Gauge + Donut + Insights) -->
+        <section class="surface-card">
+          <div class="card-header">
+            <div class="card-header-left">
+              <span class="card-header-icon">
+                <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+              </span>
+              <div>
+                <h2 class="card-title">Risk Dashboard</h2>
+                <p class="card-subtitle">Monitor your EMI default risk and get actionable insights</p>
+              </div>
+            </div>
+
+            <div class="filter-pills" role="group" aria-label="Timeframe filter">
+              <button type="button" class="filter-pill" data-range="7d" onclick="setDashboardRange('7d')">7D</button>
+              <button type="button" class="filter-pill" data-range="30d" onclick="setDashboardRange('30d')">30D</button>
+              <button type="button" class="filter-pill" data-range="90d" onclick="setDashboardRange('90d')">90D</button>
+              <button type="button" class="filter-pill active" data-range="all" onclick="setDashboardRange('all')">All Time</button>
+            </div>
+          </div>
+
+          <div class="risk-overview-grid">
+            <!-- Panel 1: Risk Probability Gauge -->
+            <div class="overview-panel">
+              <h3 class="overview-panel-title">
+                <svg viewBox="0 0 24 24"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1117.32 0"/></svg>
+                <span>Risk Gauge</span>
+                <span class="mini-switch" role="group" aria-label="Gauge mode">
+                  <button type="button" id="gaugeModePortfolio" class="active" onclick="setGaugeMode('portfolio')">Portfolio</button>
+                  <button type="button" id="gaugeModeLatest" onclick="setGaugeMode('latest')">Latest</button>
+                </span>
+              </h3>
+              <div id="dashboardRiskGauge"></div>
+            </div>
+
+            <!-- Panel 2: Interactive Risk Distribution Donut Chart -->
+            <div class="overview-panel">
+              <h3 class="overview-panel-title">
+                <svg viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 118 2.83"/><path d="M22 12A10 10 0 0012 2v10z"/></svg>
+                <span>Risk Distribution</span>
+              </h3>
+              <div id="dashboardDonutChart"></div>
+              <p class="panel-subnote" id="donutSummaryNote">Hover segments for exact counts &amp; shares</p>
+            </div>
+
+            <!-- Panel 3: Insights & Recommendations -->
+            <div class="overview-panel">
+              <h3 class="overview-panel-title">
+                <svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0012 2z"/></svg>
+                <span>Insights &amp; Recommendations</span>
+              </h3>
+              <div class="insights-stack" id="dashboardInsights"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/app_shell.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

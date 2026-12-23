@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Batch Portfolio Review — BNPL EMI Default Risk Assessment System</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/theme.js"></script>
+  <style>
+    .dropzone {
+      border: 2px dashed var(--brand-soft-border);
+      background: var(--bg-subtle);
+      border-radius: 18px;
+      padding: 36px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--brand-primary);
+      background: var(--brand-soft);
+    }
+
+    .dropzone input[type="file"] {
+      display: none;
+    }
+
+    .dropzone-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--brand-soft-border);
+      color: var(--brand-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dropzone h3 {
+      font-size: 16px;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .dropzone p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .selected-file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding: 7px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--brand-soft-border);
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--brand-primary);
+    }
+
+    .schema-note {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .schema-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .batch-charts-grid {
+      display: grid;
+      grid-template-columns: minmax(260px, 0.9fr) minmax(0, 1.1fr);
+      gap: 20px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 210px;
+      padding: 10px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 13.5px;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--brand-primary);
+      background: var(--bg-card);
+    }
+
+    .status-select {
+      padding: 10px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .batch-loading {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    @media (max-width: 980px) {
+      .batch-charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarMount"></div>
+
+    <main class="app-main">
+      <div id="topbarMount"></div>
+
+      <!-- Drag & Drop Upload Card -->
+      <section class="surface-card">
+        <div class="card-header">
+          <div class="card-header-left">
+            <span class="card-header-icon">
+              <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6M9 15l3-3 3 3"/></svg>
+            </span>
+            <div>
+              <h2 class="card-title">Upload Portfolio Dataset</h2>
+              <p class="card-subtitle">Score multiple borrower accounts simultaneously by uploading a CSV file.</p>
+            </div>
+          </div>
+          <button type="button" class="btn-secondary" onclick="downloadCsvTemplate()">Download CSV Template</button>
+        </div>
+
+        <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+          <input type="file" id="fileInput" accept=".csv,.pdf" onchange="handleFileSelect()">
+          <div class="dropzone-icon">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+          </div>
+          <h3>Drag &amp; drop your CSV or PDF file here</h3>
+          <p>or click to browse from your computer (max 16 MB)</p>
+          <div id="selectedFileChip" class="selected-file-chip" hidden></div>
+        </div>
+
+        <div class="schema-note">
+          <span>Required columns:</span>
+          <span class="schema-chip">income</span>
+          <span class="schema-chip">loan</span>
+          <span class="schema-chip">emi</span>
+          <span class="schema-chip">tenure</span>
+          <span class="schema-chip">ontime</span>
+          <span class="schema-chip">delays</span>
+          <span class="schema-chip">credit</span>
+        </div>
+
+        <div id="batchErrorBox" hidden style="margin-top:16px; padding:12px 15px; border-radius:12px; background:var(--risk-high-bg); border:1px solid var(--risk-high-border); color:var(--risk-high-text); font-size:13px; font-weight:600;"></div>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px; flex-wrap:wrap;">
+          <button type="button" id="uploadSubmitBtn" class="btn-primary" onclick="upload()" disabled style="padding:12px 24px;">
+            Run Batch Risk Analysis
+          </button>
+        </div>
+      </section>
+
+      <!-- Loading State -->
+      <section class="surface-card" id="batchLoading" hidden>
+        <div class="batch-loading">
+          <span class="spinner spinner-dark" style="width:28px; height:28px; border-width:3px;"></span>
+          <strong style="color:var(--navy);">Running Random Forest risk engine across portfolio...</strong>
+          <span style="font-size:12.5px;">Calculating probabilities, tiers, and recommendations for every row.</span>
+        </div>
+      </section>
+
+      <!-- Results Area -->
+      <div id="batchResultsArea" hidden style="display:flex; flex-direction:column; gap:20px;">
+        <!-- Batch KPIs -->
+        <section class="kpi-grid">
+          <article class="kpi-card">
+            <div class="kpi-icon total"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
+            <div class="kpi-body">
+              <div class="kpi-value" id="batchTotalCount">0</div>
+              <div class="kpi-label">Total Accounts</div>
+              <div class="kpi-note" id="batchFileLabel">Uploaded dataset</div>
+            </div>
+          </article>
+          <article class="kpi-card kpi-high">
+            <div class="kpi-icon high"><svg viewBox="0 0 24 24"><path d="M12 2l7 3.5v6c0 4.6-3.1 8.9-7 10.5-3.9-1.6-7-5.9-7-10.5v-6L12 2z"/><path d="M12 8v4M12 16h.01"/></svg></div>
+            <div class="kpi-body">
+              <div class="kpi-value" id="batchHighCount">0</div>
+              <div class="kpi-label">High Risk</div>
+              <div class="kpi-note" id="batchHighPct">≥ 70% default prob.</div>
+            </div>
+          </article>
+          <article class="kpi-card kpi-med">
+            <div class="kpi-icon med"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg></div>
+            <div class="kpi-body">
+              <div class="kpi-value" id="batchMedCount">0</div>
+              <div class="kpi-label">Medium Risk</div>
+              <div class="kpi-note" id="batchMedPct">30%–70% default prob.</div>
+            </div>
+          </article>
+          <article class="kpi-card kpi-low">
+            <div class="kpi-icon low"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>
+            <div class="kpi-body">
+              <div class="kpi-value" id="batchLowCount">0</div>
+              <div class="kpi-label">Low Risk</div>
+              <div class="kpi-note" id="batchLowPct">&lt; 30% default prob.</div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Charts Row -->
+        <section class="batch-charts-grid">
+          <div class="surface-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Batch Risk Distribution</h2>
+                <p class="card-subtitle">Share of low, medium, and high-risk accounts</p>
+              </div>
+            </div>
+            <div id="batchDonutChart"></div>
+          </div>
+
+          <div class="surface-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Batch Health &amp; Export</h2>
+                <p class="card-subtitle">Overall exposure score and downloadable reports</p>
+              </div>
+            </div>
+            <div id="batchRiskGauge"></div>
+            <div style="display:flex; gap:10px; justify-content:center; margin-top:16px; flex-wrap:wrap;">
+              <button type="button" id="downloadMasterPdfBtn" class="btn-primary" onclick="downloadMasterPDF()">
+                Download Master PDF
+              </button>
+              <button type="button" class="btn-secondary" onclick="exportBatchResultsCsv()">
+                Export Results CSV
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Searchable Results Table -->
+        <section class="surface-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Batch Prediction Results</h2>
+              <p class="card-subtitle" id="batchTableSubtitle">Showing all assessed profiles</p>
+            </div>
+          </div>
+
+          <div class="toolbar-row">
+            <input type="text" id="memberSearch" class="search-input" placeholder="Search by name, credit score, loan amount..." oninput="renderBatchTable()">
+            <select id="categoryFilter" class="status-select" onchange="renderBatchTable()">
+              <option value="all">All Risk Tiers</option>
+              <option value="high">High Risk (≥70%)</option>
+              <option value="med">Medium Risk (30–70%)</option>
+              <option value="low">Low Risk (&lt;30%)</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Member</th>
+                  <th>Income</th>
+                  <th>Loan</th>
+                  <th>EMI</th>
+                  <th>Credit Score</th>
+                  <th>Probability</th>
+                  <th>Risk Tier</th>
+                  <th style="text-align:right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="batchResultsBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <a id="download" style="display:none;"></a>
+    </main>
+  </div>
+
+  <script src="/js/app_shell.js"></script>
+  <script src="/js/upload.js"></script>
+</body>
+</html>

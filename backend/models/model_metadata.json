@@ -1,0 +1,8 @@
+{
+  "model_type": "RandomForestClassifier",
+  "accuracy": null,
+  "precision": null,
+  "recall": null,
+  "f1": null,
+  "auc": null
+}

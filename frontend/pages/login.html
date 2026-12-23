@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — BNPL EMI Default Risk Assessment System</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/theme.js"></script>
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.14), transparent 40%),
+        radial-gradient(circle at 88% 82%, rgba(13, 148, 136, 0.14), transparent 42%),
+        var(--bg-body-gradient);
+    }
+
+    .auth-shell {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      box-shadow: var(--shadow-lg);
+      padding: 36px 32px 32px;
+    }
+
+    .auth-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .auth-brand-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 17px;
+      background: linear-gradient(135deg, var(--brand-primary), var(--brand-teal));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(5, 150, 105, 0.28);
+      margin-bottom: 14px;
+    }
+
+    .auth-brand h1 {
+      font-size: 20px;
+      line-height: 1.3;
+      color: var(--navy);
+      margin: 0;
+    }
+
+    .auth-brand p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin: 6px 0 0;
+    }
+
+    .auth-form {
+      display: grid;
+      gap: 16px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--text-secondary);
+    }
+
+    .field input {
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      font-size: 14px;
+      color: var(--text-main);
+      background: var(--bg-subtle);
+      transition: all 0.16s ease;
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--brand-primary);
+      background: var(--bg-card);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+    }
+
+    .password-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .password-toggle {
+      min-width: 72px;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .password-toggle:hover {
+      background: var(--brand-soft);
+      color: var(--brand-primary);
+      border-color: var(--brand-soft-border);
+    }
+
+    .submit-button {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--brand-primary), var(--brand-teal));
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: 0 8px 20px rgba(5, 150, 105, 0.24);
+      transition: all 0.16s ease;
+      margin-top: 4px;
+    }
+
+    .submit-button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.04);
+    }
+
+    .submit-button:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+
+    .message { margin: 0; font-size: 13px; font-weight: 600; min-height: 18px; text-align: center; opacity: 0; transition: opacity 0.2s; }
+    .message.visible { opacity: 1; }
+    .message.success { color: var(--risk-low-text); }
+    .message.error { color: var(--risk-high-text); }
+    .message.neutral { color: var(--text-muted); }
+
+    .field-error { color: var(--risk-high-text); font-size: 12px; display: none; }
+    .field-error.is-visible { display: block; }
+
+    .aux-links {
+      margin: 22px 0 0;
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .aux-links a {
+      color: var(--brand-primary);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <main class="auth-shell" aria-labelledby="login-title">
+    <div class="auth-brand">
+      <div class="auth-brand-icon">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 3.5v6c0 4.6-3.1 8.9-7 10.5-3.9-1.6-7-5.9-7-10.5v-6L12 2z"/><path d="M9 12l2 2 4-4"/></svg>
+      </div>
+      <h1 id="login-title">BNPL EMI Default Risk Assessment System</h1>
+      <p>Sign in to monitor EMI default risk</p>
+    </div>
+
+    <form id="login-form" class="auth-form" novalidate>
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <div id="email-error" class="field-error" aria-live="polite"></div>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="password-row">
+          <input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+          <button type="button" id="login-password-toggle" class="password-toggle" aria-label="Show password">Show</button>
+        </div>
+        <div id="password-error" class="field-error" aria-live="polite"></div>
+      </div>
+
+      <button id="login-submit" type="submit" class="submit-button" data-original-text="Sign in">Sign in</button>
+      <p id="login-msg" class="message" aria-live="polite"></p>
+    </form>
+
+    <p class="aux-links">
+      New to BNPL EMI Default Risk Assessment System? <a href="/pages/register.html">Create an account</a>
+    </p>
+  </main>
+
+  <script>window.shouldRedirectIfAuthenticated = true;</script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>

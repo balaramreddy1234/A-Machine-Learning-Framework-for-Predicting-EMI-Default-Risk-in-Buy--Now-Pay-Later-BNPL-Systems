@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assessment History — BNPL EMI Default Risk Assessment System</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/theme.js"></script>
+  <style>
+    .delete-mode-off .checkbox-col { display: none; }
+    .delete-mode-on .checkbox-col { display: table-cell; }
+
+    .history-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .history-search {
+      flex: 1;
+      min-width: 210px;
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 11px;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 13.5px;
+    }
+
+    .history-select {
+      padding: 10px 13px;
+      border: 1px solid var(--border-color);
+      border-radius: 11px;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .action-group {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .btn-pdf-sm {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 650;
+      background: var(--brand-soft);
+      color: var(--brand-primary);
+      border: 1px solid var(--brand-soft-border);
+      text-decoration: none;
+    }
+    .btn-pdf-sm:hover {
+      background: var(--brand-primary);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarMount"></div>
+
+    <main class="app-main">
+      <div id="topbarMount"></div>
+
+      <!-- Summary Strip -->
+      <section class="kpi-grid" aria-label="History summary">
+        <article class="kpi-card">
+          <div class="kpi-icon total"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 10h8M8 14h5"/></svg></div>
+          <div class="kpi-body">
+            <div class="kpi-value" id="histTotalProfiles">0</div>
+            <div class="kpi-label">Total Profiles Assessed</div>
+            <div class="kpi-note" id="histTotalRuns">0 saved runs</div>
+          </div>
+        </article>
+        <article class="kpi-card kpi-high">
+          <div class="kpi-icon high"><svg viewBox="0 0 24 24"><path d="M12 2l7 3.5v6c0 4.6-3.1 8.9-7 10.5-3.9-1.6-7-5.9-7-10.5v-6L12 2z"/><path d="M12 8v4M12 16h.01"/></svg></div>
+          <div class="kpi-body">
+            <div class="kpi-value" id="histHighCount">0</div>
+            <div class="kpi-label">High-Risk Profiles</div>
+            <div class="kpi-note">Probability ≥ 70%</div>
+          </div>
+        </article>
+        <article class="kpi-card kpi-med">
+          <div class="kpi-icon med"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg></div>
+          <div class="kpi-body">
+            <div class="kpi-value" id="histMedCount">0</div>
+            <div class="kpi-label">Medium-Risk Profiles</div>
+            <div class="kpi-note">Probability 30%–70%</div>
+          </div>
+        </article>
+        <article class="kpi-card kpi-low">
+          <div class="kpi-icon low"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>
+          <div class="kpi-body">
+            <div class="kpi-value" id="histLowCount">0</div>
+            <div class="kpi-label">Low-Risk Profiles</div>
+            <div class="kpi-note">Probability &lt; 30%</div>
+          </div>
+        </article>
+      </section>
+
+      <section class="surface-card">
+        <div class="card-header">
+          <div class="card-header-left">
+            <span class="card-header-icon">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </span>
+            <div>
+              <h2 class="card-title">All Assessment Records</h2>
+              <p class="card-subtitle" id="historySubtitle">Complete log of individual and batch portfolio evaluations</p>
+            </div>
+          </div>
+
+          <div class="history-actions">
+            <button type="button" id="enableDeleteBtn" class="btn-secondary" onclick="enterDeleteMode()">Select to Delete</button>
+            <button type="button" id="bulkDeleteBtn" class="btn-danger" style="display:none;" onclick="deleteSelected()">Confirm Delete</button>
+            <button type="button" id="cancelDeleteBtn" class="btn-secondary" style="display:none;" onclick="exitDeleteMode()">Cancel</button>
+          </div>
+        </div>
+
+        <div class="history-toolbar">
+          <input type="text" id="historySearch" class="history-search" placeholder="Search by filename, income, risk level, or date..." oninput="renderHistoryTable()">
+          <select id="historySourceFilter" class="history-select" onchange="renderHistoryTable()">
+            <option value="all">All Sources</option>
+            <option value="manual">Individual Only</option>
+            <option value="batch">Batch Only</option>
+          </select>
+          <select id="historyRiskFilter" class="history-select" onchange="renderHistoryTable()">
+            <option value="all">All Risk Tiers</option>
+            <option value="high">High Risk</option>
+            <option value="med">Medium Risk</option>
+            <option value="low">Low Risk</option>
+          </select>
+        </div>
+
+        <div class="table-wrap" id="historyTableWrap">
+          <table class="data-table delete-mode-off" id="historyTable">
+            <thead>
+              <tr>
+                <th class="checkbox-col" style="width:42px; text-align:center;">
+                  <input type="checkbox" id="selectAll" onclick="toggleAll(this)" style="cursor:pointer;">
+                </th>
+                <th>Submitted On</th>
+                <th>Type</th>
+                <th>Primary Detail</th>
+                <th>Outcome</th>
+                <th>Probability / Split</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+
+        <div id="noData" class="empty-state" hidden>
+          <div class="empty-state-icon">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </div>
+          <strong id="historyEmptyTitle">No history found</strong>
+          <span id="historyEmptyDesc">You haven't performed any risk assessments yet.</span>
+          <a href="/pages/predict.html" class="btn-primary" style="margin-top:8px;">New Assessment</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/app_shell.js"></script>
+  <script src="/js/prediction_history.js"></script>
+</body>
+</html>

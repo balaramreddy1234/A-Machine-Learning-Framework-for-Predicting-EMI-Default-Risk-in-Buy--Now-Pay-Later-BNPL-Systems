@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Risk Analytics — BNPL EMI Default Risk Assessment System</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/theme.js"></script>
+  <style>
+    .analytics-grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.7fr);
+      gap: 20px;
+    }
+
+    .analytics-grid-equal {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .chart-legend-inline {
+      display: inline-flex;
+      gap: 14px;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .chart-legend-inline span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .split-stat {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 16px;
+      border-radius: 13px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+
+    @media (max-width: 1024px) {
+      .analytics-grid-2,
+      .analytics-grid-equal {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarMount"></div>
+
+    <main class="app-main">
+      <div id="topbarMount"></div>
+
+      <!-- Filter Bar -->
+      <section class="surface-card" style="padding:16px 22px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap;">
+          <div>
+            <strong style="font-size:14.5px; color:var(--navy);">Portfolio Exposure Window</strong>
+            <div style="font-size:12.5px; color:var(--text-muted);" id="analyticsWindowNote">Analyzing all historical assessments</div>
+          </div>
+          <div class="filter-pills">
+            <button type="button" class="filter-pill" data-range="7d" onclick="setAnalyticsRange('7d')">7D</button>
+            <button type="button" class="filter-pill" data-range="30d" onclick="setAnalyticsRange('30d')">30D</button>
+            <button type="button" class="filter-pill" data-range="90d" onclick="setAnalyticsRange('90d')">90D</button>
+            <button type="button" class="filter-pill active" data-range="all" onclick="setAnalyticsRange('all')">All Time</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 KPI Cards -->
+      <section class="kpi-grid">
+        <article class="kpi-card">
+          <div class="kpi-icon total"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20M16 12h2"/></svg></div>
+          <div class="kpi-body">
+            <div class="kpi-value" id="anTotal">0</div>
+            <div class="kpi-label">Total Profiles Assessed</div>
+            <div class="kpi-note" id="anSourceSplit">0 individual · 0 batch</div>
+          </div>
+        </article>
+        <article class="kpi-card kpi-high">
+          <div class="kpi-icon high"><svg viewBox="0 0 24 24"><path d="M12 2l7 3.5v6c0 4.6-3.1 8.9-7 10.5-3.9-1.6-7-5.9-7-10.5v-6L12 2z"/><path d="M12 8v4M12 16h.01"/></svg></div>
+          <div class="kpi-body">
+            <div class="kpi-value" id="anHigh">0</div>
+            <div class="kpi-label">High-Risk Profiles</div>
+            <div class="kpi-note" id="anHighPct">0% of total</div>
+          </div>
+        </article>
+        <article class="kpi-card kpi-med">
+          <div class="kpi-icon med"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg></div>
+          <div class="kpi-body">
+            <div class="kpi-value" id="anMed">0</div>
+            <div class="kpi-label">Medium-Risk Profiles</div>
+            <div class="kpi-note" id="anMedPct">0% of total</div>
+          </div>
+        </article>
+        <article class="kpi-card kpi-low">
+          <div class="kpi-icon low"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>
+          <div class="kpi-body">
+            <div class="kpi-value" id="anLow">0</div>
+            <div class="kpi-label">Low-Risk Profiles</div>
+            <div class="kpi-note" id="anLowPct">0% of total</div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Trend Chart + Donut -->
+      <section class="analytics-grid-2">
+        <div class="surface-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Assessment Volume by Risk Tier</h2>
+              <p class="card-subtitle">Stacked breakdown across assessment dates</p>
+            </div>
+            <div class="chart-legend-inline">
+              <span><i class="donut-dot" style="background:#10b981;"></i>Low</span>
+              <span><i class="donut-dot" style="background:#f59e0b;"></i>Medium</span>
+              <span><i class="donut-dot" style="background:#ef4444;"></i>High</span>
+            </div>
+          </div>
+          <div id="analyticsTrendChart"></div>
+        </div>
+
+        <div class="surface-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Risk Distribution</h2>
+              <p class="card-subtitle">Including Low, Medium &amp; High tiers</p>
+            </div>
+          </div>
+          <div id="analyticsDonut"></div>
+        </div>
+      </section>
+
+      <!-- Benchmarks + Insights -->
+      <section class="analytics-grid-equal">
+        <div class="surface-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Portfolio Benchmarks</h2>
+              <p class="card-subtitle">Calculated from your actual saved manual &amp; batch records</p>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="split-stat">
+              <span style="font-size:13px; color:var(--text-secondary); font-weight:600;">Avg. Default Probability (Manual)</span>
+              <strong style="font-size:16px; color:var(--navy);" id="anAvgProb">—</strong>
+            </div>
+            <div class="split-stat">
+              <span style="font-size:13px; color:var(--text-secondary); font-weight:600;">Avg. Credit / CIBIL Score (Manual)</span>
+              <strong style="font-size:16px; color:var(--navy);" id="anAvgCredit">—</strong>
+            </div>
+            <div class="split-stat">
+              <span style="font-size:13px; color:var(--text-secondary); font-weight:600;">Avg. EMI-to-Income Ratio (Manual)</span>
+              <strong style="font-size:16px; color:var(--navy);" id="anAvgEmi">—</strong>
+            </div>
+            <div class="split-stat">
+              <span style="font-size:13px; color:var(--text-secondary); font-weight:600;">Batch Reviews Processed</span>
+              <strong style="font-size:16px; color:var(--navy);" id="anBatchRuns">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="surface-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Actionable Risk Insights</h2>
+              <p class="card-subtitle">Real-time observations generated from assessment data</p>
+            </div>
+          </div>
+          <div class="insights-stack" id="analyticsInsights"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/app_shell.js"></script>
+  <script>
+    let analyticsRecords = [];
+    let analyticsRange = "all";
+
+    document.addEventListener("DOMContentLoaded", () => {
+      AppShell.init({
+        active: "analytics",
+        title: "Risk Analytics",
+        subtitle: "Track portfolio trends, risk tier ratios, and credit quality benchmarks",
+        icon: "analytics"
+      });
+      loadAnalytics();
+    });
+
+    async function loadAnalytics() {
+      try {
+        const res = await fetch("/user/prediction-history", { credentials: "same-origin" });
+        if (res.status === 401) { window.location.href = "/pages/login.html"; return; }
+        const data = await res.json();
+        analyticsRecords = Array.isArray(data) ? data : [];
+        renderAnalytics();
+      } catch (err) {
+        AppShell.showToast("Failed to load analytics data.", "error");
+      }
+    }
+
+    function setAnalyticsRange(range) {
+      analyticsRange = range;
+      document.querySelectorAll(".filter-pill").forEach(btn => btn.classList.toggle("active", btn.dataset.range === range));
+      const labels = {
+        "7d": "Analyzing assessments from the last 7 days",
+        "30d": "Analyzing assessments from the last 30 days",
+        "90d": "Analyzing assessments from the last 90 days",
+        "all": "Analyzing all historical assessments"
+      };
+      document.getElementById("analyticsWindowNote").textContent = labels[range] || labels.all;
+      renderAnalytics();
+    }
+
+    function renderAnalytics() {
+      const filtered = AppShell.filterRecordsByRange(analyticsRecords, analyticsRange);
+      const stats = AppShell.computePortfolioStats(filtered);
+      const total = stats.totalProfiles;
+
+      document.getElementById("anTotal").textContent = total.toLocaleString("en-IN");
+      document.getElementById("anHigh").textContent = stats.high.toLocaleString("en-IN");
+      document.getElementById("anMed").textContent = stats.medium.toLocaleString("en-IN");
+      document.getElementById("anLow").textContent = stats.low.toLocaleString("en-IN");
+      document.getElementById("anSourceSplit").textContent = `${stats.manuals} individual · ${stats.batches} batch`;
+      document.getElementById("anHighPct").textContent = total ? `${Math.round((stats.high / total) * 100)}% of total` : "0% of total";
+      document.getElementById("anMedPct").textContent = total ? `${Math.round((stats.medium / total) * 100)}% of total` : "0% of total";
+      document.getElementById("anLowPct").textContent = total ? `${Math.round((stats.low / total) * 100)}% of total` : "0% of total";
+
+      document.getElementById("anAvgProb").textContent = stats.manuals ? `${stats.avgProbability.toFixed(1)}%` : "—";
+      document.getElementById("anAvgCredit").textContent = stats.avgCredit ? `${stats.avgCredit}` : "—";
+      document.getElementById("anAvgEmi").textContent = stats.manualCountWithEmi ? `${stats.avgEmiRatio.toFixed(1)}%` : "—";
+      document.getElementById("anBatchRuns").textContent = stats.batches.toLocaleString("en-IN");
+
+      AppShell.renderDonutChart("analyticsDonut", {
+        low: stats.low,
+        medium: stats.medium,
+        high: stats.high
+      }, { centerLabel: "Profiles" });
+
+      // Group by date (dd-mm)
+      const buckets = new Map();
+      [...filtered].reverse().forEach(rec => {
+        const label = (rec.created_at || "").split(" ")[0].slice(0, 5) || "N/A";
+        if (!buckets.has(label)) buckets.set(label, { label, low: 0, medium: 0, high: 0 });
+        const b = buckets.get(label);
+        if (rec.type !== "manual") {
+          b.low += Number(rec.low || 0);
+          b.medium += AppShell.getBatchMediumCount(rec);
+          b.high += Number(rec.high || 0);
+        } else {
+          const tier = AppShell.getRecordRiskTier(rec);
+          if (tier === "high") b.high += 1;
+          else if (tier === "med") b.medium += 1;
+          else b.low += 1;
+        }
+      });
+
+      AppShell.renderStackedBarChart("analyticsTrendChart", Array.from(buckets.values()).slice(-10));
+
+      const insights = AppShell.generatePortfolioInsights(filtered, stats);
+      document.getElementById("analyticsInsights").innerHTML = insights.map(item => {
+        const iconSvg = item.type === "success" ? AppShell.ICONS.check : (item.type === "info" ? AppShell.ICONS.info : AppShell.ICONS.alert);
+        return `<div class="insight-item"><span class="insight-icon ${item.type}">${iconSvg}</span><div class="insight-text">${item.html}</div></div>`;
+      }).join("");
+    }
+  </script>
+</body>
+</html>

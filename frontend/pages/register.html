@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — BNPL EMI Default Risk Assessment System</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/theme.js"></script>
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.14), transparent 40%),
+        radial-gradient(circle at 88% 82%, rgba(13, 148, 136, 0.14), transparent 42%),
+        var(--bg-body-gradient);
+    }
+
+    .auth-shell {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      box-shadow: var(--shadow-lg);
+      padding: 34px 32px 30px;
+    }
+
+    .auth-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .auth-brand-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 17px;
+      background: linear-gradient(135deg, var(--brand-primary), var(--brand-teal));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(5, 150, 105, 0.28);
+      margin-bottom: 12px;
+    }
+
+    .auth-brand h1 { font-size: 22px; color: var(--navy); margin: 0; }
+    .auth-brand p { font-size: 13.5px; color: var(--text-muted); margin: 5px 0 0; }
+
+    .auth-form { display: grid; gap: 15px; }
+    .field { display: grid; gap: 6px; }
+    .field label { font-size: 13px; font-weight: 650; color: var(--text-secondary); }
+    .field input {
+      width: 100%;
+      min-height: 45px;
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      font-size: 14px;
+      color: var(--text-main);
+      background: var(--bg-subtle);
+    }
+    .field input:focus {
+      outline: none;
+      border-color: var(--brand-primary);
+      background: var(--bg-card);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+    }
+
+    .password-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    .password-toggle {
+      min-width: 72px;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .password-rules-card {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      font-size: 12px;
+      gap: 6px;
+    }
+    .password-rules-card.visible { display: grid; }
+    .password-rule { display: flex; align-items: center; gap: 7px; color: var(--risk-high-text); }
+    .password-rule.met { color: var(--risk-low-text); }
+    .password-rule .icon { font-style: normal; width: 14px; text-align: center; }
+
+    .helper-text { font-size: 12px; color: var(--text-muted); }
+    .helper-text.strength.weak { color: var(--risk-high-text); }
+    .helper-text.strength.medium { color: var(--risk-med-text); }
+    .helper-text.strength.strong { color: var(--risk-low-text); }
+
+    .submit-button {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--brand-primary), var(--brand-teal));
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: 0 8px 20px rgba(5, 150, 105, 0.24);
+      margin-top: 4px;
+    }
+    .submit-button:disabled { opacity: 0.7; cursor: not-allowed; }
+
+    .message { margin: 0; font-size: 13px; font-weight: 600; min-height: 18px; text-align: center; opacity: 0; }
+    .message.visible { opacity: 1; }
+    .message.success { color: var(--risk-low-text); }
+    .message.error { color: var(--risk-high-text); }
+    .message.neutral { color: var(--text-muted); }
+
+    .field-error { color: var(--risk-high-text); font-size: 12px; display: none; }
+    .field-error.is-visible { display: block; }
+    .field-error.success { color: var(--risk-low-text); }
+
+    .aux-links { margin: 20px 0 0; text-align: center; font-size: 13.5px; color: var(--text-muted); }
+    .aux-links a { color: var(--brand-primary); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <main class="auth-shell" aria-labelledby="register-title">
+    <div class="auth-brand">
+      <div class="auth-brand-icon">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 3.5v6c0 4.6-3.1 8.9-7 10.5-3.9-1.6-7-5.9-7-10.5v-6L12 2z"/><path d="M9 12l2 2 4-4"/></svg>
+      </div>
+      <h1 id="register-title">Create your account</h1>
+      <p>Join BNPL EMI Default Risk Assessment System</p>
+    </div>
+
+    <form id="register-form" class="auth-form" novalidate>
+      <div class="field">
+        <label for="name">Full Name</label>
+        <input id="name" type="text" autocomplete="name" placeholder="Your full name" required>
+        <div id="name-error" class="field-error" aria-live="polite"></div>
+      </div>
+
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <div id="email-error" class="field-error" aria-live="polite"></div>
+      </div>
+
+      <div class="field">
+        <label for="password">Create Password</label>
+        <div class="password-row">
+          <input id="password" type="password" autocomplete="new-password" placeholder="Create a secure password" required>
+          <button type="button" id="register-password-toggle" class="password-toggle" aria-label="Show password">Show</button>
+        </div>
+        <div id="password-strength" class="helper-text"></div>
+        <div id="password-error" class="field-error" aria-live="polite"></div>
+      </div>
+
+      <div id="password-rules" class="password-rules-card" aria-live="polite">
+        <div class="password-rule" id="req-length"><span class="icon">✗</span> Minimum 8 characters</div>
+        <div class="password-rule" id="req-upper"><span class="icon">✗</span> At least one uppercase letter (A-Z)</div>
+        <div class="password-rule" id="req-lower"><span class="icon">✗</span> At least one lowercase letter (a-z)</div>
+        <div class="password-rule" id="req-number"><span class="icon">✗</span> At least one number (0-9)</div>
+        <div class="password-rule" id="req-special"><span class="icon">✗</span> At least one special character (!@#$%^&amp;*)</div>
+      </div>
+
+      <div class="field">
+        <label for="confirm">Confirm Password</label>
+        <input id="confirm" type="password" autocomplete="off" placeholder="Repeat your password" required>
+        <div id="confirm-msg" class="field-error" aria-live="polite"></div>
+      </div>
+
+      <button id="register-submit" type="submit" class="submit-button" data-original-text="Create account">Create account</button>
+      <p id="register-msg" class="message" aria-live="polite"></p>
+    </form>
+
+    <p class="aux-links">
+      Already have an account? <a href="/pages/login.html">Sign in here</a>
+    </p>
+  </main>
+
+  <script src="/js/auth.js"></script>
+</body>
+</html>

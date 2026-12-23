@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Individual Assessment — BNPL EMI Default Risk Assessment System</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/theme.js"></script>
+  <style>
+    .predict-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .section-block + .section-block {
+      margin-top: 22px;
+    }
+
+    .input-with-prefix {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-prefix {
+      position: absolute;
+      left: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .input-with-prefix input {
+      padding-left: 30px;
+    }
+
+    .live-metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+      padding: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+    }
+
+    .live-metric-item span {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .live-metric-item strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-placeholder {
+      text-align: center;
+      padding: 28px 18px;
+    }
+
+    .factors-list {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .recommendation-card {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--brand-soft-border);
+      background: var(--brand-soft);
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .recommendation-card.high {
+      background: var(--risk-high-bg);
+      border-color: var(--risk-high-border);
+    }
+
+    .recommendation-card.med {
+      background: var(--risk-med-bg);
+      border-color: var(--risk-med-border);
+    }
+
+    .recommendation-card strong {
+      display: block;
+      font-size: 13px;
+      color: var(--navy);
+      margin-bottom: 3px;
+    }
+
+    .recommendation-card p {
+      margin: 0;
+      font-size: 12.8px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .result-actions > a,
+    .result-actions > button {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .inline-error {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 11px;
+      background: var(--risk-high-bg);
+      border: 1px solid var(--risk-high-border);
+      color: var(--risk-high-text);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 1080px) {
+      .predict-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .live-metrics-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarMount"></div>
+
+    <main class="app-main">
+      <div id="topbarMount"></div>
+
+      <div class="predict-layout">
+        <!-- Left: Organized Input Form -->
+        <section class="surface-card">
+          <div class="card-header">
+            <div class="card-header-left">
+              <span class="card-header-icon">
+                <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+              </span>
+              <div>
+                <h2 class="card-title">Borrower Financial Profile</h2>
+                <p class="card-subtitle">Enter EMI and credit parameters for Random Forest risk evaluation</p>
+              </div>
+            </div>
+            <button type="button" class="btn-secondary" onclick="fillSampleProfile()">Try Sample</button>
+          </div>
+
+          <form id="predictForm" novalidate>
+            <!-- Section 1: Income & Loan Details -->
+            <div class="section-block">
+              <h3 class="form-section-title">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
+                <span>Income &amp; Loan Terms</span>
+              </h3>
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="income">Monthly Income</label>
+                  <div class="input-with-prefix">
+                    <span class="input-prefix">₹</span>
+                    <input id="income" type="number" placeholder="50000" min="1" step="0.01" required oninput="updateLiveMetrics()">
+                  </div>
+                  <span class="form-hint">Net take-home monthly income</span>
+                </div>
+
+                <div class="form-field">
+                  <label for="loan">Total Loan Amount</label>
+                  <div class="input-with-prefix">
+                    <span class="input-prefix">₹</span>
+                    <input id="loan" type="number" placeholder="500000" min="0" step="0.01" required oninput="updateLiveMetrics()">
+                  </div>
+                  <span class="form-hint">Requested or active BNPL principal</span>
+                </div>
+
+                <div class="form-field">
+                  <label for="emi">Monthly EMI</label>
+                  <div class="input-with-prefix">
+                    <span class="input-prefix">₹</span>
+                    <input id="emi" type="number" placeholder="15000" min="0" step="0.01" required oninput="updateLiveMetrics()">
+                  </div>
+                  <span class="form-hint">Total recurring monthly installment</span>
+                </div>
+
+                <div class="form-field">
+                  <label for="tenure">Loan Tenure (Months)</label>
+                  <input id="tenure" type="number" placeholder="36" min="1" step="1" required oninput="updateLiveMetrics()">
+                  <span class="form-hint">Duration in months (e.g., 12, 24, 36)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 2: Repayment & Credit History -->
+            <div class="section-block">
+              <h3 class="form-section-title">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l7 3.5v6c0 4.6-3.1 8.9-7 10.5-3.9-1.6-7-5.9-7-10.5v-6L12 2z"/><path d="M9 12l2 2 4-4"/></svg>
+                <span>Repayment Behavior &amp; Credit Score</span>
+              </h3>
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="ontime">On-time EMI Payments</label>
+                  <input id="ontime" type="number" placeholder="12" min="0" step="1" required oninput="updateLiveMetrics()">
+                  <span class="form-hint">Completed installments paid on schedule</span>
+                </div>
+
+                <div class="form-field">
+                  <label for="delays">Delayed EMI Payments</label>
+                  <input id="delays" type="number" placeholder="2" min="0" step="1" required oninput="updateLiveMetrics()">
+                  <span class="form-hint">Installments paid past due date</span>
+                </div>
+
+                <div class="form-field" style="grid-column: 1 / -1;">
+                  <label for="credit">CIBIL / Credit Score (300 – 900)</label>
+                  <input id="credit" type="number" placeholder="750" min="300" max="900" step="1" required oninput="updateLiveMetrics()">
+                  <span class="form-hint">Higher scores (720+) indicate lower historical default risk</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Ratio Preview -->
+            <div class="live-metrics-strip" aria-label="Calculated ratios preview">
+              <div class="live-metric-item">
+                <span>EMI / Income Ratio</span>
+                <strong id="liveEmiRatio">—</strong>
+              </div>
+              <div class="live-metric-item">
+                <span>Delay Ratio</span>
+                <strong id="liveDelayRatio">—</strong>
+              </div>
+              <div class="live-metric-item">
+                <span>Capacity Used</span>
+                <strong id="liveCapacityRatio">—</strong>
+              </div>
+            </div>
+
+            <div id="formError" class="inline-error" hidden></div>
+
+            <div style="display:flex; gap:12px; margin-top:20px; flex-wrap:wrap;">
+              <button type="submit" id="predictSubmitBtn" class="btn-primary" style="flex:1; padding:13px 20px; font-size:14.5px;">
+                Assess EMI Default Risk
+              </button>
+              <button type="button" class="btn-secondary" onclick="resetPredictForm()">Clear</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Right: Premium Prediction Result Card -->
+        <section class="surface-card" id="resultCard">
+          <div class="card-header" style="margin-bottom:10px;">
+            <div class="card-header-left">
+              <span class="card-header-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1117.32 0"/></svg>
+              </span>
+              <div>
+                <h2 class="card-title">Assessment Verdict</h2>
+                <p class="card-subtitle">Real-time probability &amp; risk factor breakdown</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="resultPlaceholder" class="result-placeholder">
+            <div id="placeholderGauge"></div>
+            <p style="font-size:12.5px; color:var(--text-muted); margin-top:12px;">
+              Submit the borrower profile to calculate exact default probability using the trained Random Forest model.
+            </p>
+          </div>
+
+          <div id="resultContent" hidden>
+            <div id="resultGauge"></div>
+
+            <div class="factors-list" id="contributingFactorsList"></div>
+
+            <div id="recommendationCard" class="recommendation-card">
+              <span class="insight-icon success" id="recIcon" style="margin-top:2px;"></span>
+              <div>
+                <strong id="recTitle">Actionable Recommendation</strong>
+                <p id="suggestionText"></p>
+              </div>
+            </div>
+
+            <div class="result-actions">
+              <a id="downloadReport" href="#" target="_blank" class="btn-primary" hidden>
+                Download PDF Report
+              </a>
+              <a href="/pages/emi_history.html" class="btn-secondary">
+                View History →
+              </a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/app_shell.js"></script>
+  <script src="/js/predict.js"></script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Model Transparency — BNPL EMI Default Risk Assessment System</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/theme.js"></script>
+  <style>
+    .threshold-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .threshold-card {
+      border-radius: 16px;
+      padding: 18px 20px;
+      border: 1px solid var(--border-color);
+    }
+
+    .threshold-card.low { background: var(--risk-low-bg); border-color: var(--risk-low-border); }
+    .threshold-card.med { background: var(--risk-med-bg); border-color: var(--risk-med-border); }
+    .threshold-card.high { background: var(--risk-high-bg); border-color: var(--risk-high-border); }
+
+    .threshold-card strong { font-size: 16px; color: var(--navy); display: block; margin-top: 8px; }
+    .threshold-card p { font-size: 13px; color: var(--text-secondary); margin: 6px 0 0; line-height: 1.5; }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .feature-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 15px 16px;
+    }
+
+    .feature-item code {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--brand-soft);
+      color: var(--brand-primary);
+      margin-bottom: 7px;
+    }
+
+    .feature-item h4 { font-size: 14px; color: var(--navy); margin-bottom: 4px; }
+    .feature-item p { font-size: 12.5px; color: var(--text-muted); margin: 0; line-height: 1.48; }
+
+    @media (max-width: 980px) {
+      .threshold-grid, .feature-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarMount"></div>
+
+    <main class="app-main">
+      <div id="topbarMount"></div>
+
+      <!-- Model Architecture Overview -->
+      <section class="surface-card">
+        <div class="card-header">
+          <div class="card-header-left">
+            <span class="card-header-icon">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg>
+            </span>
+            <div>
+              <h2 class="card-title">Random Forest Classifier Architecture</h2>
+              <p class="card-subtitle">Consistent, interpretable, probability-driven EMI default risk prediction</p>
+            </div>
+          </div>
+          <span class="badge badge-low">Active Production Model</span>
+        </div>
+
+        <p style="font-size:13.8px; color:var(--text-secondary); line-height:1.65; margin:0 0 18px;">
+          BNPL EMI Default Risk Assessment System evaluates every borrower profile using a trained <strong>Random Forest Classifier</strong> paired with a standardized feature scaler. Rather than opaque pass/fail labels, the engine outputs a calibrated default probability between <strong>0% and 100%</strong> alongside actionable repayment recommendations.
+        </p>
+
+        <div class="threshold-grid">
+          <div class="threshold-card low">
+            <span class="badge badge-low">Low Risk</span>
+            <strong>0% – 29.9% Probability</strong>
+            <p>Borrower demonstrates healthy EMI capacity, consistent repayment history, and stable credit standing.</p>
+          </div>
+          <div class="threshold-card med">
+            <span class="badge badge-med">Medium Risk</span>
+            <strong>30% – 69.9% Probability</strong>
+            <p>Moderate repayment risk detected. Recommended for tenure review, income verification, or closer monitoring.</p>
+          </div>
+          <div class="threshold-card high">
+            <span class="badge badge-high">High Risk</span>
+            <strong>70% – 100% Probability</strong>
+            <p>Elevated likelihood of EMI default. Flagged for underwriting review, exposure limit, or repayment restructuring.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Input & Derived Features -->
+      <section class="surface-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">9 Evaluated Model Features</h2>
+            <p class="card-subtitle">Exact schema consumed by the Random Forest model and scaler pipeline</p>
+          </div>
+        </div>
+
+        <div class="feature-grid">
+          <div class="feature-item"><code>income</code><h4>Monthly Income</h4><p>Baseline earning capacity used to normalize installment burden.</p></div>
+          <div class="feature-item"><code>loan</code><h4>Total Loan Amount</h4><p>Principal BNPL exposure evaluated against overall tenure capacity.</p></div>
+          <div class="feature-item"><code>emi</code><h4>Monthly EMI</h4><p>Recurring installment obligation deducted from monthly cash flow.</p></div>
+          <div class="feature-item"><code>tenure</code><h4>Loan Tenure</h4><p>Repayment duration in months shaping total income capacity.</p></div>
+          <div class="feature-item"><code>ontime</code><h4>On-time Payments</h4><p>Track record of punctual installments lowering default probability.</p></div>
+          <div class="feature-item"><code>delays</code><h4>Delayed Payments</h4><p>Count of missed or late payments signaling repayment stress.</p></div>
+          <div class="feature-item"><code>credit</code><h4>Credit / CIBIL Score</h4><p>Historical creditworthiness indicator ranging from 300 to 900.</p></div>
+          <div class="feature-item"><code>emi_income_ratio</code><h4>EMI-to-Income Ratio</h4><p>Derived burden metric: EMI divided by Monthly Income.</p></div>
+          <div class="feature-item"><code>delay_ratio</code><h4>Payment Delay Ratio</h4><p>Derived behavior metric: Delayed payments divided by total payments.</p></div>
+        </div>
+      </section>
+
+      <!-- Safeguard Rules & Actions -->
+      <section class="surface-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Risk Safeguard Rules &amp; Guidance</h2>
+            <p class="card-subtitle">Policy guardrails applied alongside ML probability scoring</p>
+          </div>
+        </div>
+
+        <div class="insights-stack">
+          <div class="insight-item">
+            <span class="insight-icon warning"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg></span>
+            <div class="insight-text"><strong>High-Risk Policy Guardrail:</strong> Individual profiles with <strong>EMI-to-Income &gt; 60% and Credit Score &lt; 600</strong>, or <strong>0 on-time payments with 6+ delays</strong>, are escalated directly to <strong>HIGH RISK</strong>.</div>
+          </div>
+          <div class="insight-item">
+            <span class="insight-icon info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+            <div class="insight-text"><strong>Proactive Suggestions:</strong> Every prediction includes tailored recommendations such as max safe loan capacity, tenure adjustments, credit inquiry cooling periods, or repayment consistency guidance.</div>
+          </div>
+          <div class="insight-item">
+            <span class="insight-icon success"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span>
+            <div class="insight-text"><strong>Audit-Ready PDF Reports:</strong> Both individual assessments and batch portfolio reviews generate downloadable PDF documents preserving complete scoring context.</div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:20px; flex-wrap:wrap;">
+          <a href="/pages/predict.html" class="btn-primary">Run Individual Assessment</a>
+          <a href="/pages/dashboard.html" class="btn-secondary">Back to Dashboard</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/app_shell.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      AppShell.init({
+        active: "transparency",
+        title: "Model Transparency",
+        subtitle: "Understand how risk scores, thresholds, and safeguard rules are evaluated",
+        icon: "transparency"
+      });
+    });
+  </script>
+</body>
+</html>
