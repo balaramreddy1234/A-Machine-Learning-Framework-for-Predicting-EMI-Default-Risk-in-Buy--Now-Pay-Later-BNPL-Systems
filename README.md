@@ -1,474 +1,283 @@
-# 🏦 BNPL EMI Default Risk Assessment System
+# BNPL EMI Risk Prediction System
 
-An AI-powered web application for predicting EMI (Equated Monthly Installment) default risk using machine learning. Built with Flask, React-style vanilla JS, and a Random Forest model.
+An end-to-end web application that estimates EMI default risk for Buy Now, Pay Later (BNPL) customers. The Flask backend provides authentication, prediction APIs, SQLite persistence, PDF reports, and batch CSV/PDF processing. The frontend is built with HTML, CSS, and vanilla JavaScript.
 
-**Live Demo:** https://bnpl-emi-risk-assessment.onrender.com
+The application uses a trained Random Forest classifier and StandardScaler bundle stored in `backend/models/`.
 
----
+## Features
 
-## 📋 Features
+- User registration and login with password hashing and 24-hour Flask sessions
+- Single-customer risk prediction
+- CSV and PDF batch uploads
+- Low, medium, and high risk classification
+- Individual probability scores and financial recommendations
+- Individual and batch PDF reports
+- Prediction history and profile management
+- Profile photo upload and theme preference
+- Feedback collection
+- Protected frontend pages and API routes
+- SQLite database initialization and migration on startup
+- Health endpoint for deployment checks
 
-### 🔐 Authentication & Security
-- User registration with password hashing
-- Email/password login with session management
-- Protected pages that require authentication
-- 24-hour session expiration
-- HTTPOnly cookies for XSS prevention
+## Risk Classification
 
-### 📊 Risk Assessment
-- **Individual Predictions:** Enter EMI details and get instant risk classification
-- **Batch Analysis:** Upload CSV/PDF files with multiple applicants
-- **Risk Categories:** Low Risk, Medium Risk (Pending), High Risk (Declined)
-- **Smart Suggestions:** Proactive recommendations to improve eligibility
-- **PDF Reports:** Downloadable detailed risk reports
+The model's base probability is mapped to one of three categories:
 
-### 📈 Machine Learning
-- **Random Forest Classifier:** Trained on 1,000+ applicant records
-- **Feature Engineering:** EMI-to-income ratio, payment delay ratio
-- **Probability Scoring:** Confidence percentage for each prediction
-- **Explainability:** Transparent decision factors shown to users
+| Probability | Risk category |
+|---|---|
+| 70% or higher | `HIGH RISK` |
+| 30% to below 70% | `MEDIUM RISK` |
+| Below 30% | `LOW RISK` |
 
-### 💾 Data Management
-- **Prediction History:** Track all assessments over time
-- **Batch Processing:** Analyze up to 1,000 applicants per file
-- **Data Persistence:** SQLite database stores all records
-- **Filter & Search:** Sort predictions by status and date
+The prediction route also applies two additional rule-based overrides:
 
-### 🎨 User Interface
-- **Responsive Design:** Works on desktop and mobile
-- **Dashboard:** Central hub for all features
-- **Intuitive Forms:** Step-by-step prediction process
-- **Risk Transparency:** Detailed explanation of decision factors
+- EMI greater than 60% of income and credit score below 600
+- No on-time payments and six or more delays
 
----
+## Machine Learning Inputs
 
-## 🚀 Quick Start
+The application expects these customer fields:
 
-### Option 1: Local Development (Recommended for testing)
+- `income`
+- `loan`
+- `emi`
+- `tenure`
+- `ontime`
+- `delays`
+- `credit`
 
-#### Prerequisites
-- Python 3.11+
-- Git
-- pip package manager
+It derives two additional features before inference:
 
-#### Setup
+- `emi_income_ratio = emi / income`
+- `delay_ratio = delays / (ontime + delays)`
 
-```bash
-# Clone (or extract) your project
-cd c:\Users\ayilu\OneDrive\Desktop\Documents\mp1
+The model feature order is defined in `backend/models/feature_columns.json`.
 
-# Navigate to backend
-cd backend
+## Project Structure
 
-# Create virtual environment
-python -m venv venv
-.\venv\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Run the app
-python app.py
-```
-
-**Visit:** http://127.0.0.1:5000
-
-#### Default Test Account
-- Email: test@example.com
-- Password: Test@123456
-
-(Create one first if needed)
-
----
-
-### Option 2: Deploy to Render (Easy cloud hosting)
-
-#### Quick Deploy (5 minutes)
-
-1. **Push to GitHub:**
-   ```bash
-   git init
-   git add .
-   git commit -m "BNPL Risk Assessment System"
-   git remote add origin https://github.com/YOUR_USERNAME/bnpl-emi-risk.git
-   git push -u origin main
-   ```
-
-2. **Deploy on Render:**
-   - Visit https://render.com
-   - Click New → Web Service
-   - Select your GitHub repository
-   - Set Build: `pip install -r backend/requirements.txt`
-   - Set Start: `cd backend && gunicorn --bind 0.0.0.0:$PORT app:app`
-   - Click Create Web Service
-
-3. **Wait** 5-10 minutes for deployment
-4. **Visit** your app URL (shown in Render dashboard)
-
-**For detailed instructions, see [RENDER_QUICKSTART.md](RENDER_QUICKSTART.md)**
-
----
-
-## 📁 Project Structure
-
-```
-mp1/
-├── backend/                    # Flask backend
-│   ├── app.py                 # Main Flask application
-│   ├── config.py              # Configuration settings
+```text
+bnpl-risk-prediction-final/
+├── backend/
+│   ├── app.py                  # Flask app and API routes
+│   ├── config.py               # Upload, report, and database paths
 │   ├── requirements.txt        # Python dependencies
-│   ├── database/              # Database setup & schema
+│   ├── database/
+│   │   ├── bnpl.db             # SQLite database
 │   │   ├── db_connection.py
 │   │   ├── init_db.py
 │   │   └── schema.sql
-│   ├── ml/                    # Machine learning modules
+│   ├── ml/
 │   │   ├── train_model.py
 │   │   ├── predict.py
+│   │   ├── evaluate_model.py
 │   │   ├── data_preprocessing.py
-│   │   └── evaluate_model.py
-│   ├── models/                # Saved ML models
+│   │   ├── feature_engineering.py
+│   │   └── explain_prediction.py
+│   ├── models/
 │   │   ├── random_forest_model.pkl
-│   │   └── scaler.pkl
-│   ├── utils/                 # Utility functions
-│   │   ├── risk_score.py
+│   │   ├── scaler.pkl
+│   │   ├── feature_columns.json
+│   │   └── model_metadata.json
+│   ├── utils/
 │   │   ├── pdf_generator.py
+│   │   ├── pdf_extractor.py
+│   │   ├── risk_score.py
 │   │   └── validators.py
-│   ├── uploads/               # User uploads directory
-│   ├── reports/               # Generated PDF reports
-│   └── tests/                 # Test files
-│
-├── frontend/                  # Web UI
-│   ├── index.html            # Home page
-│   ├── pages/                # Web pages
-│   │   ├── login.html
-│   │   ├── register.html
-│   │   ├── dashboard.html
-│   │   ├── predict.html
-│   │   ├── upload.html
-│   │   ├── emi_history.html
-│   │   ├── transparency.html
-│   │   └── admin.html
-│   ├── css/                  # Stylesheets
-│   │   ├── base.css
-│   │   ├── dashboard.css
-│   │   ├── forms.css
-│   │   └── tables.css
-│   ├── js/                   # JavaScript
-│   │   ├── auth.js           # Auth & logout
-│   │   ├── dashboard.js
-│   │   ├── predict.js
-│   │   ├── upload.js
-│   │   └── prediction_history.js
-│   └── assets/               # Images & files
-│       └── profile_pics/     # User profile photos
-│
-├── dataset/                  # Training data
-│   ├── raw_bnpl_data.csv
-│   ├── cleaned_bnpl_data.csv
+│   └── tests/
+├── frontend/
+│   ├── css/
+│   ├── js/
+│   └── pages/
+├── dataset/
 │   └── feature_engineered.csv
-│
-├── docs/                     # Documentation
-├── deployment/               # Deployment configs
-└── Deployment files:
-    ├── Procfile              # Render startup command
-    ├── runtime.txt           # Python version
-    ├── .gitignore            # Git exclusions
-    ├── RENDER_QUICKSTART.md  # 5-min deployment guide
-    ├── DEPLOYMENT_GUIDE.md   # Complete guide
-    ├── CHECKLIST_BEFORE_DEPLOY.md
-    └── DEPLOYMENT_SUMMARY.md
+├── Procfile
+└── runtime.txt
 ```
 
----
+## Local Setup
 
-## 🔧 Technology Stack
+### Prerequisites
 
-### Backend
-- **Framework:** Flask 2.3.2
-- **WSGI Server:** Gunicorn 21.2.0 (production)
-- **Authentication:** werkzeug.security (password hashing)
-- **Database:** SQLite3
-- **ML Library:** Scikit-learn 1.3.0
-- **Data Processing:** Pandas 2.0.3, NumPy 1.24.3
-- **PDF Generation:** ReportLab 4.0.5, PyPDF2
-- **CORS:** Flask-CORS 4.0.0
+- Python 3.10
+- pip
+- A browser
 
-### Frontend
-- **HTML/CSS/JavaScript** (Vanilla, no frameworks)
-- **Responsive Design:** CSS Grid & Flexbox
-- **Icons:** Unicode & ASCII art
-- **Storage:** Browser localStorage, HTTP sessions
+### 1. Create and activate a virtual environment
 
-### Deployment
-- **Hosting:** Render.com (or any WSGI-compatible platform)
-- **Database Server:** SQLite (local) / PostgreSQL (production)
-- **File Storage:** Local filesystem / AWS S3 (production)
-- **Domain:** Custom domain support available
+PowerShell:
 
----
-
-## 📊 How It Works
-
-### 1. User Registration & Login
-```
-User → Register (email, password) → Database
-     → Login → Flask session → Secure cookie
+```powershell
+cd C:\Users\BALU\OneDrive\Desktop\Documents\bnpl-risk-prediction-final
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 ```
 
-### 2. Individual Risk Prediction
-```
-User input (Income, Loan, EMI, etc.)
-     ↓
-Feature Engineering
-     ↓
-Random Forest Model
-     ↓
-Risk Score (probability 0-1)
-     ↓
-Classification (Low/Medium/High)
-     ↓
-Smart Suggestions + PDF Report
+If PowerShell policy blocks activation:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
 ```
 
-### 3. Batch File Analysis
-```
-CSV/PDF Upload (up to 1,000 records)
-     ↓
-Data Parsing & Validation
-     ↓
-Feature Engineering
-     ↓
-Parallel Predictions
-     ↓
-Categorization (Eligible/Pending/Declined)
-     ↓
-Summary Report
+### 2. Install dependencies
+
+```powershell
+python -m pip install --upgrade pip
+python -m pip install -r backend\requirements.txt
 ```
 
-### 4. Data Storage
-```
-User Account → SQLite Database
-Predictions → History Table
-Feedback → Feedback Table
-```
+### 3. Start the server
 
----
+Run the application from the project root:
 
-## 🎯 API Endpoints
-
-All endpoints require authentication unless noted.
-
-### Authentication
-- `POST /register` - Create account
-- `POST /login` - User login
-- `GET /logout` - Clear session
-- `GET /auth/check` - Check if logged in
-
-### User Profile
-- `GET /user/profile` - Get user info
-- `POST /user/update` - Update profile
-- `POST /user/change-password` - Change password
-
-### Predictions
-- `POST /predict` - Single prediction
-- `POST /upload` - Batch upload & analysis
-- `GET /user/prediction-history` - View history
-- `POST /user/delete-history` - Delete predictions
-- `POST /generate-member-pdf` - Generate report
-
-### Support
-- `POST /user/feedback` - Submit feedback
-- `GET /download-report/<filename>` - Download PDF
-
----
-
-## 📈 Model Performance
-
-| Metric | Value |
-|--------|-------|
-| Accuracy | ~87% |
-| Precision | ~85% |
-| Recall | ~89% |
-| Model Type | Random Forest |
-| Training Samples | 1000+ |
-| Features | 9 (7 input + 2 engineered) |
-
----
-
-## 🔒 Security Features
-
-✅ **Password Security**
-- Minimum 8 characters, 4 letters, 2 numbers, 2 special chars
-- Hashed with werkzeug.security.generate_password_hash
-
-✅ **Session Management**
-- HTTPOnly cookies (no JavaScript access)
-- 24-hour expiration
-- Secure SameSite attribute
-
-✅ **Data Protection**
-- SQLite database on server
-- User passwords never logged
-- File uploads in secure directory
-
-✅ **API Security**
-- CORS configured for frontend only
-- Protected routes with @login_required
-- Input validation on all endpoints
-
----
-
-## 🚀 Deployment Options
-
-### Render.com (Recommended - Easy)
-- Free tier available (750 hrs/month)
-- Auto-deploy on GitHub push
-- Built-in HTTPS
-- See [RENDER_QUICKSTART.md](RENDER_QUICKSTART.md)
-
-### Heroku (Traditional)
-- Paid only (~$7/month minimum)
-- Similar setup to Render
-
-### AWS EC2 (Advanced)
-- Full control
-- Higher cost
-- Requires AWS knowledge
-
-### Azure App Service
-- Microsoft cloud
-- Good integration with Visual Studio
-
-### DigitalOcean
-- Simple droplets
-- ~$5/month
-
----
-
-## 📝 Configuration
-
-### Local Development
-Edit `backend/config.py`:
-```python
-UPLOAD_FOLDER = os.path.join(BASE_DIR, "uploads")
-REPORT_FOLDER = os.path.join(BASE_DIR, "reports")
-SECRET_KEY = "your-secret-key"
+```powershell
+python backend\app.py
 ```
 
-### Production (Render)
-Set environment variables in Render dashboard:
-```
-FLASK_DEBUG=False
-SECRET_KEY=your-production-secret-key
-PORT=auto-assigned
-```
+The app initializes its database and then serves at:
 
----
+- Application: `http://127.0.0.1:5000`
+- Health check: `http://127.0.0.1:5000/health`
 
-## 🧪 Testing
+Create an account through the registration page rather than relying on a preconfigured test account.
 
-### Test Account Credentials
-```
-Email: test@example.com
-Password: Test@123456
+## Running Tests
+
+From the project root:
+
+```powershell
+python -m pip install pytest
+python -m pytest backend\tests
 ```
 
-Or create a new account via the register page.
+The test suite covers frontend redirects, registration/login, prediction input, and prediction utilities.
 
-### Sample Test Data
-Use the CSV in `dataset/` folder for batch testing.
+## Using the Application
 
----
+1. Open `/pages/register.html` or use the registration form.
+2. Sign in.
+3. Enter income, loan, EMI, tenure, on-time payment count, delay count, and credit score.
+4. Review the risk category, probability, PDF report, and recommendation.
+5. Upload a CSV or supported PDF for batch processing.
+6. Open prediction history or analytics from the dashboard.
 
-## 📚 Documentation
+## API Overview
 
-- **[RENDER_QUICKSTART.md](RENDER_QUICKSTART.md)** - 5-min deploy guide
-- **[DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md)** - Complete deployment docs
-- **[CHECKLIST_BEFORE_DEPLOY.md](CHECKLIST_BEFORE_DEPLOY.md)** - Pre-deploy checklist
-- **[DEPLOYMENT_SUMMARY.md](DEPLOYMENT_SUMMARY.md)** - Deployment overview
+All prediction and account-management endpoints require an authenticated session unless the route is explicitly public.
 
----
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/health` | Health and model status |
+| `GET` | `/auth/check` | Current login state |
+| `POST` | `/register` | Register a user |
+| `POST` | `/login` | Start a session |
+| `GET` or `POST` | `/logout` | End a session |
+| `GET` | `/user/profile` | Get profile information |
+| `POST` | `/user/update` | Update profile fields |
+| `PUT`/`POST`/`PATCH` | `/api/change-password` | Change password |
+| `PUT`/`POST`/`PATCH` | `/api/profile` | Update or patch profile |
+| `POST` | `/predict` | Predict a single applicant |
+| `POST` | `/upload` | Upload and analyze a batch file |
+| `POST` | `/generate-member-pdf` | Generate an individual report |
+| `POST` | `/generate-batch-master-pdf` | Generate a batch summary report |
+| `POST` | `/download-all-members-zip` | Download batch reports as ZIP |
+| `GET` | `/user/prediction-history` | Fetch prediction history |
+| `POST` | `/user/delete-history` | Delete history records |
+| `POST` | `/user/feedback` | Submit feedback |
+| `GET` | `/download-report/<filename>` | Download a report |
 
-## ❓ FAQ
+### Example Prediction Request
 
-**Q: Can I use this for production?**
-A: Yes! Follow the deployment guides. Use PostgreSQL for better scalability.
+```json
+{
+  "income": 40000,
+  "loan": 15000,
+  "emi": 2500,
+  "tenure": 6,
+  "ontime": 5,
+  "delays": 1,
+  "credit": 720
+}
+```
 
-**Q: How many users can it handle?**
-A: Free tier handles ~100 concurrent users. Upgrade for more.
+Send this JSON to `POST /predict` with the session cookie received after login.
 
-**Q: Is my data safe?**
-A: Yes. Passwords are hashed, sessions are secure. But don't enter real sensitive data in testing.
+## Batch Upload Requirements
 
-**Q: Can I customize the ML model?**
-A: Yes! Check `backend/ml/train_model.py` to retrain with your data.
+CSV and PDF uploads are supported by the backend. CSV files should contain:
 
-**Q: How do I backup my data?**
-A: Download the SQLite database (`bnpl.db`) from the server.
+- `income`
+- `loan`
+- `emi`
+- `tenure`
+- `ontime`
+- `delays`
+- `credit`
 
-**Q: Can I add more features?**
-A: Absolutely! The code is modular and well-documented.
+Uploaded files are limited to 16 MB. The batch route validates required values and skips or reports invalid records according to its processing logic.
 
----
+## Database
 
-## 🤝 Contributing
+The application uses SQLite at:
 
-Want to improve this project?
+```text
+backend/database/bnpl.db
+```
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit changes (`git commit -m 'Add amazing feature'`)
-4. Push branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+Database tables include users, predictions, EMI transactions, CSV uploads, and batch prediction items. The startup process creates missing tables and attempts compatible column migrations automatically.
 
----
+## Production Deployment
 
-## 📄 License
+The repository includes a Gunicorn Procfile:
 
-Proprietary - BNPL EMI Risk Assessment System
-For internal use only.
+```text
+web: gunicorn backend.app:app
+```
 
----
+The pinned runtime is `python-3.10.12`.
 
-## 👨‍💻 Developer Info
+Example production settings:
 
-**Version:** 1.0.0
-**Last Updated:** March 12, 2026
-**Python Version:** 3.11+
-**Status:** Production Ready
+```bash
+pip install -r backend/requirements.txt
+gunicorn --bind 0.0.0.0:$PORT backend.app:app
+```
 
----
+Set `SESSION_KEY` to a strong, unique random value in the deployment environment:
 
-## 🆘 Support
+```text
+SESSION_KEY=<long-random-secret>
+```
 
-### Troubleshooting
-1. Check [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) troubleshooting section
-2. Review application logs
-3. Test locally before deploying
+Because SQLite writes to a local filesystem, use persistent storage or migrate to a managed database for deployments that require durable data across restarts or multiple instances.
 
-### Getting Help
-- Read Flask docs: https://flask.palletsprojects.com
-- Check Render docs: https://render.com/docs
-- Review code comments in `backend/app.py`
+## Retraining the Model
 
----
+The training workflow is in `backend/ml/train_model.py`. The feature-engineered dataset is located in `dataset/feature_engineered.csv`.
 
-## 🎉 Next Steps
+Before deploying a retrained model, verify that:
 
-1. **Deploy** your app using [RENDER_QUICKSTART.md](RENDER_QUICKSTART.md)
-2. **Test** all features thoroughly
-3. **Monitor** performance with Render dashboard
-4. **Gather** user feedback
-5. **Improve** model with real data
+- the saved artifact is `backend/models/random_forest_model.pkl`
+- `backend/models/scaler.pkl` matches the training pipeline
+- `backend/models/feature_columns.json` contains the same nine-feature order
+- `backend/models/model_metadata.json` reflects the retraining run
 
----
+Model performance should be evaluated on held-out data before production use. The versioned metadata in this repository currently has null metric fields.
 
-**Ready to deploy? Start with [RENDER_QUICKSTART.md](RENDER_QUICKSTART.md)! 🚀**
+## Technology Stack
 
----
+- Flask 3.1
+- Flask-CORS
+- Gunicorn
+- SQLite
+- scikit-learn
+- pandas and NumPy
+- joblib
+- ReportLab, PyPDF2, and pdfplumber
+- HTML, CSS, and JavaScript
 
-## 📞 Contact
+## Notes
 
-For questions about this project, please check the documentation files included.
-
-**Happy Risk Assessment! 🏦📊**
+- This project is a decision-support prototype, not a guarantee or replacement for regulated credit review.
+- Generated reports and uploads are stored in `backend/reports/` and `backend/uploads/`.
+- The live deployment URL is not guaranteed to remain available if the host instance is restarted or the database storage is reset.
