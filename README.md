@@ -107,16 +107,19 @@ bnpl-risk-prediction-final/
 PowerShell:
 
 ```powershell
-cd C:\Users\BALU\OneDrive\Desktop\Documents\bnpl-risk-prediction-final
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+cd "C:\Users\BALU\OneDrive\Desktop\Documents\bnpl-risk-prediction-final"
+cd backend
+.\.venv312\Scripts\Activate.ps1
+python app.py
+
+
 ```
 
 If PowerShell policy blocks activation:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\.venv\Scripts\Activate.ps1
+.\.venv312\Scripts\Activate.ps1
 ```
 
 ### 2. Install dependencies
